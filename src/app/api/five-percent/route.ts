@@ -3,6 +3,7 @@ import { auth, currentUser } from "@clerk/nextjs/server";
 import { db } from "@/db";
 import { fivePercentReflections, members, parkingLot, parkingLotCategories } from "@/db/schema";
 import { eq, desc } from "drizzle-orm";
+import { normalizeRating } from "@/lib/five-percent";
 
 export async function GET() {
   try {
@@ -94,6 +95,10 @@ export async function POST(request: NextRequest) {
       future30to60,
       whyTopics,
       whatHowTopics,
+      ratingWork,
+      ratingFamily,
+      ratingPersonal,
+      ratingPresent,
       convertWhyTopic,
       complete,
     } = body;
@@ -127,6 +132,10 @@ export async function POST(request: NextRequest) {
           future30to60,
           whyTopics,
           whatHowTopics,
+          ratingWork: normalizeRating(ratingWork),
+          ratingFamily: normalizeRating(ratingFamily),
+          ratingPersonal: normalizeRating(ratingPersonal),
+          ratingPresent: normalizeRating(ratingPresent),
           completedAt: complete ? now : existing[0].completedAt,
           updatedAt: now,
         })
@@ -149,6 +158,10 @@ export async function POST(request: NextRequest) {
           future30to60,
           whyTopics,
           whatHowTopics,
+          ratingWork: normalizeRating(ratingWork),
+          ratingFamily: normalizeRating(ratingFamily),
+          ratingPersonal: normalizeRating(ratingPersonal),
+          ratingPresent: normalizeRating(ratingPresent),
           completedAt: complete ? now : null,
         })
         .returning();

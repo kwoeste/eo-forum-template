@@ -1,4 +1,9 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
+import {
+  canRelinkMemberByEmail,
+  isAllowedMemberEmail,
+  normalizeEmail,
+} from "@/lib/member-allowlist";
 import { db } from "@/db";
 import { members } from "@/db/schema";
 import { toDateOnlyString } from "@/lib/birthdays";
@@ -110,9 +115,19 @@ export function memberDisplayName(row: {
   return displayName(row);
 }
 
+/**
+ * Find the member linked to a Clerk user. If no member has this Clerk id yet
+ * (for example after switching Clerk instances, which issues new user ids),
+ * match by the user's verified primary email, but only when that email is on
+ * the allowlist and already in the members table. On a match the member's
+ * `clerk_user_id` is overwritten with the new id. Never creates members.
+ *
+ * `verifiedEmail` may be a value or a lazy loader so callers can skip the
+ * Clerk API call when the id already matches.
+ */
 export async function getMemberForAuth(
   userId: string,
-  userEmail?: string | null
+  verifiedEmail?: string | null | (() => Promise<string | null>)
 ) {
   const byClerk = await db
     .select()
@@ -124,15 +139,32 @@ export async function getMemberForAuth(
     return byClerk[0];
   }
 
-  if (!userEmail) {
+  const email = normalizeEmail(
+    typeof verifiedEmail === "function" ? await verifiedEmail() : verifiedEmail
+  );
+  if (!email || !isAllowedMemberEmail(email)) {
     return null;
   }
 
   const byEmail = await db
     .select()
     .from(members)
-    .where(eq(members.email, userEmail.toLowerCase()))
+    .where(sql`lower(${members.email}) = ${email}`)
     .limit(1);
 
-  return byEmail[0] ?? null;
+  const member = byEmail[0];
+  if (!canRelinkMemberByEmail({ verifiedEmail: email, member })) {
+    return null;
+  }
+
+  if (member.clerkUserId !== userId) {
+    const updatedAt = new Date();
+    await db
+      .update(members)
+      .set({ clerkUserId: userId, updatedAt })
+      .where(eq(members.id, member.id));
+    return { ...member, clerkUserId: userId, updatedAt };
+  }
+
+  return member;
 }

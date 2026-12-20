@@ -80,6 +80,8 @@ export const parkingLot = pgTable('parking_lot', {
   isHighlighted: boolean('is_highlighted').notNull().default(false),
   status: text('status').notNull().default('active'),
   convertedToDeepDive: boolean('converted_to_deep_dive').notNull().default(false),
+  /** Optional 'EQ' or 'IQ' tag; null when untagged. */
+  eqIq: text('eq_iq'),
   createdAt: timestamp('created_at').notNull().defaultNow(),
   updatedAt: timestamp('updated_at').notNull().defaultNow(),
 });
@@ -92,6 +94,8 @@ export const goals = pgTable('goals', {
   setDate: date('set_date').notNull(),
   targetDate: date('target_date').notNull(),
   result: text('result').notNull().default('open'),
+  /** Optional: what the member puts on the line if they miss the goal. */
+  wager: text('wager'),
   createdAt: timestamp('created_at').notNull().defaultNow(),
   updatedAt: timestamp('updated_at').notNull().defaultNow(),
 });
@@ -112,6 +116,11 @@ export const fivePercentReflections = pgTable('five_percent_reflections', {
   future30to60: text('future_30_to_60'),
   whyTopics: text('why_topics'),
   whatHowTopics: text('what_how_topics'),
+  /** Optional 1-10 self-ratings. */
+  ratingWork: integer('rating_work'),
+  ratingFamily: integer('rating_family'),
+  ratingPersonal: integer('rating_personal'),
+  ratingPresent: integer('rating_present'),
   completedAt: timestamp('completed_at', { withTimezone: true }),
   pdfUrl: text('pdf_url'),
   createdAt: timestamp('created_at').notNull().defaultNow(),
@@ -197,7 +206,7 @@ export const chapterEvents = pgTable('chapter_events', {
 
 export const ledger = pgTable('ledger', {
   id: uuid('id').primaryKey().defaultRandom(),
-  memberId: uuid('member_id').references(() => members.id).notNull(),
+  memberId: uuid('member_id').references(() => members.id, { onDelete: 'set null' }),
   description: text('description').notNull(),
   amount: integer('amount').notNull(),
   type: text('type').notNull(),
@@ -251,7 +260,7 @@ export const treasurerReports = pgTable('treasurer_reports', {
 
 export const memberDues = pgTable('member_dues', {
   id: uuid('id').primaryKey().defaultRandom(),
-  memberId: uuid('member_id').references(() => members.id).notNull(),
+  memberId: uuid('member_id').references(() => members.id, { onDelete: 'set null' }),
   fiscalYear: text('fiscal_year').notNull(),
   amountDue: integer('amount_due').notNull().default(500),
   amountPaid: integer('amount_paid').notNull().default(0),
@@ -361,3 +370,64 @@ export const eventAttendees = pgTable(
     ),
   ]
 );
+
+/**
+ * Reusable meeting agenda templates. The row with key 'default' is the
+ * template used for any forum event that has no per-meeting override.
+ * `sections` holds an ordered AgendaSection[] (see src/lib/agenda.ts).
+ */
+export const agendaTemplates = pgTable('agenda_templates', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  key: text('key').notNull().unique(),
+  name: text('name').notNull(),
+  sections: jsonb('sections').notNull(),
+  updatedBy: uuid('updated_by').references(() => members.id, { onDelete: 'set null' }),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+});
+
+/**
+ * Per-meeting agenda override, one per forum event.
+ * `sections` null = use the default template. `attendeeIds` null = derive
+ * attendees from RSVPs (or all members). `checkedItemIds` tracks Round Table /
+ * Parking Lot checklist items covered in this meeting.
+ */
+export const eventAgendas = pgTable('event_agendas', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  eventId: uuid('event_id')
+    .references(() => calendarEvents.id, { onDelete: 'cascade' })
+    .notNull()
+    .unique(),
+  sections: jsonb('sections'),
+  attendeeIds: jsonb('attendee_ids'),
+  checkedItemIds: jsonb('checked_item_ids').notNull().default([]),
+  updatedBy: uuid('updated_by').references(() => members.id, { onDelete: 'set null' }),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+});
+
+/** Deep Dive presenter assignments for upcoming forum meetings. */
+export const deepDiveSchedule = pgTable('deep_dive_schedule', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  eventId: uuid('event_id')
+    .references(() => calendarEvents.id, { onDelete: 'cascade' })
+    .notNull()
+    .unique(),
+  presenterId: uuid('presenter_id').references(() => members.id, { onDelete: 'set null' }),
+  topic: text('topic'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+});
+
+/** End-of-meeting timer summary: actual vs planned per section. */
+export const meetingTimerSummaries = pgTable('meeting_timer_summaries', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  eventId: uuid('event_id').references(() => calendarEvents.id, { onDelete: 'cascade' }),
+  startedAt: timestamp('started_at', { withTimezone: true }),
+  endedAt: timestamp('ended_at', { withTimezone: true }),
+  plannedSeconds: integer('planned_seconds').notNull(),
+  actualSeconds: integer('actual_seconds').notNull(),
+  sections: jsonb('sections').notNull(),
+  recordedBy: uuid('recorded_by').references(() => members.id, { onDelete: 'set null' }),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+});

@@ -13,7 +13,17 @@ export interface Goal {
   setDate: string;
   targetDate: string;
   result: GoalResult;
+  wager?: string | null;
   month?: string;
+}
+
+export const GOAL_WAGER_MAX_LENGTH = 200;
+
+export function normalizeWager(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > GOAL_WAGER_MAX_LENGTH) return null;
+  return trimmed;
 }
 
 export interface GoalMemberRef {
@@ -162,6 +172,7 @@ export function normalizeGoal(raw: {
   setDate: unknown;
   targetDate: unknown;
   result?: unknown;
+  wager?: string | null;
   month?: string | null;
 }): Goal {
   const setDate = toDateOnlyString(raw.setDate) ?? String(raw.setDate ?? "");
@@ -177,6 +188,7 @@ export function normalizeGoal(raw: {
     setDate,
     targetDate,
     result,
+    wager: raw.wager ?? undefined,
     month: raw.month ?? monthFromSetDate(Number(raw.horizon), setDate),
   };
 }

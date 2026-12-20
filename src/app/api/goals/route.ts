@@ -4,7 +4,7 @@ import { db } from "@/db";
 import { goals, members } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { INITIAL_MEMBERS } from "@/lib/members-data";
-import { normalizeGoal, SEEDED_GOALS } from "@/lib/goals-data";
+import { normalizeGoal, normalizeWager, SEEDED_GOALS } from "@/lib/goals-data";
 
 function memberDisplayName(row: {
   name: string | null;
@@ -99,6 +99,7 @@ export async function GET() {
         setDate: goals.setDate,
         targetDate: goals.targetDate,
         result: goals.result,
+        wager: goals.wager,
         memberName: members.name,
         memberFirstName: members.firstName,
         memberLastName: members.lastName,
@@ -118,6 +119,7 @@ export async function GET() {
           setDate: goal.setDate,
           targetDate: goal.targetDate,
           result: goal.result,
+          wager: goal.wager,
           memberName: memberDisplayName({
             name: goal.memberName,
             firstName: goal.memberFirstName,
@@ -157,7 +159,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { goalText, horizon, setDate, targetDate, memberId: requestedMemberId } = body;
+    const { goalText, horizon, setDate, targetDate, wager, memberId: requestedMemberId } = body;
 
     if (!goalText || !horizon || !setDate || !targetDate) {
       return NextResponse.json(
@@ -201,6 +203,7 @@ export async function POST(request: NextRequest) {
         setDate,
         targetDate,
         result: "open",
+        wager: normalizeWager(wager),
       })
       .returning();
 

@@ -3,6 +3,7 @@ import { auth } from '@clerk/nextjs/server';
 import { db } from '@/db';
 import { goals, members } from '@/db/schema';
 import { eq } from 'drizzle-orm';
+import { normalizeWager } from '@/lib/goals-data';
 
 function isUuid(value: string): boolean {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
@@ -20,7 +21,7 @@ export async function PUT(
 
     const { id } = await params;
     const body = await request.json();
-    const { result, goalText, memberId } = body;
+    const { result, goalText, memberId, wager } = body;
 
     if (!isUuid(id)) {
       return NextResponse.json({ error: 'Goal not found' }, { status: 404 });
@@ -30,6 +31,7 @@ export async function PUT(
       result?: string;
       goalText?: string;
       memberId?: string;
+      wager?: string | null;
       updatedAt: Date;
     } = { updatedAt: new Date() };
 
@@ -70,6 +72,10 @@ export async function PUT(
         return NextResponse.json({ error: 'Target member not found' }, { status: 404 });
       }
       updateData.memberId = memberId;
+    }
+
+    if (wager !== undefined) {
+      updateData.wager = normalizeWager(wager);
     }
 
     const updated = await db

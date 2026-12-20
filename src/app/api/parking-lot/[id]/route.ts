@@ -3,6 +3,7 @@ import { auth } from '@clerk/nextjs/server';
 import { db } from '@/db';
 import { parkingLot, parkingLotCategories, members } from '@/db/schema';
 import { eq } from 'drizzle-orm';
+import { normalizeEqIq } from '@/lib/eq-iq';
 
 const PARKING_LOT_STATUSES = [
   'active',
@@ -52,7 +53,7 @@ export async function PATCH(
     }
 
     const body = await request.json();
-    const { status, noteText, date, memberId, categoryId, isHighlighted } = body;
+    const { status, noteText, date, memberId, categoryId, isHighlighted, eqIq } = body;
 
     const updateData: Record<string, unknown> = { updatedAt: new Date() };
 
@@ -144,6 +145,10 @@ export async function PATCH(
         );
       }
       updateData.isHighlighted = isHighlighted;
+    }
+
+    if (eqIq !== undefined) {
+      updateData.eqIq = normalizeEqIq(eqIq);
     }
 
     const updated = await db

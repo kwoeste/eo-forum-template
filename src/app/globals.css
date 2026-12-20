@@ -783,6 +783,79 @@ td {
   z-index: 10000 !important;
 }
 
+/* ============================================
+   MEETING TIMER STYLES
+   ============================================ */
+
+.timer-ring {
+  transform: rotate(-90deg);
+}
+
+.timer-ring-bg {
+  stroke: var(--border);
+}
+
+.timer-ring-progress {
+  transition: stroke-dashoffset 0.3s ease-out;
+}
+
+.timer-ring-progress.draining {
+  stroke: var(--accent);
+}
+
+.timer-ring-progress.overtime {
+  stroke: var(--error);
+}
+
+.timer-segment {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  transition: background 0.15s;
+}
+
+.timer-segment:hover {
+  background: var(--card-hover);
+}
+
+.timer-segment.active {
+  background: var(--accent-light);
+  border-left: 3px solid var(--accent);
+}
+
+.timer-segment.completed {
+  opacity: 0.6;
+}
+
+.timer-controls {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.timer-controls .btn {
+  min-width: 100px;
+}
+
+.timer-display {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.05em;
+}
+
+.timer-table td,
+.timer-table th {
+  text-align: right;
+  padding: 0.5rem 1rem;
+}
+
+.timer-table th:first-child,
+.timer-table td:first-child {
+  text-align: left;
+}
+
 /* Print styles */
 @media print {
   .print-hide {
