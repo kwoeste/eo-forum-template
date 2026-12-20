@@ -4,7 +4,7 @@ Copy everything below the line into Cursor (Agent mode), Claude Code, Codex, or 
 
 ---
 
-You are helping me, a non-technical EO forum member, set up my own private copy of this EO forum website. Read `README.md`, `.env.example`, `src/site.config.ts`, `src/db/schema.ts` and `src/middleware.ts` first so you understand the app.
+You are helping me, a non-technical EO forum member, set up my own private copy of this EO forum website. Read `SETUP-FOR-AI.md` for detailed setup instructions, then `README.md`, `.env.example`, `src/site.config.ts`, `src/db/schema.ts` and `src/middleware.ts` to understand the app.
 
 Ground rules:
 - Do everything you can yourself. Only stop and ask me for things you truly can't do: creating accounts, paying, clicking email confirmations, copying keys from dashboards, adding DNS records at my domain registrar, or making decisions (forum name, who the members are).
@@ -27,3 +27,28 @@ Steps:
 11. Test the live site with me: sign in, complete the profile, create an event with an address (typed by hand is fine if we skipped Google), download its calendar invite, upload a file, fill in a 5% reflection.
 12. Walk me through inviting members in Clerk (Users → Invitations) and remind me that each email must also be in `ALLOWED_MEMBER_EMAILS` (redeploy after changes).
 13. Finish with a short summary: the live URL, where each account lives, which keys are stored where (names only, never values), and how to add a member later.
+
+## Key Features
+
+- **Dashboard** – next meeting, map, open goals, prep checklist
+- **Calendar & Events** – RSVPs, .ics downloads, event locations
+- **5% Reflection** – monthly check-in form with 1-10 ratings
+- **Deep Dive** – presenter schedule & rotation, worksheets, coaching planning
+- **Meeting Agenda** – customizable section timing, default 4-hour EO agenda
+- **Meeting Timer** – section timer with progress ring, alarm, and summary
+- **Goals** – 1/6/12 month goals with optional wager field
+- **Parking Lot** – topics with EQ (emotional) / IQ (business) tags
+- **Round Table** – discussion items
+- **Forum Roles** – rotating responsibilities (Moderator, Treasurer, etc.)
+- **Members, Bios, Birthdays** – directory and profiles
+- **Constitution** – summary + signatures; **Treasurer** – dues/fines ledger
+- **Library** – documents, agendas, links to Forum Playbook resources
+
+## Architecture Notes
+
+- Next.js App Router + TypeScript + Tailwind CSS
+- Clerk authentication with email allowlist (`ALLOWED_MEMBER_EMAILS`)
+- Drizzle ORM on Neon PostgreSQL
+- Vercel Blob for file uploads
+- Pure function libraries in `src/lib/` (testable with `npm test`)
+- SQL migrations in `drizzle/` directory

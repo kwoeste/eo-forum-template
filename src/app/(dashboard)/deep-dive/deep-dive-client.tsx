@@ -6,8 +6,9 @@ import { useUser } from "@clerk/nextjs";
 import { format } from "date-fns";
 import { INITIAL_MEMBERS } from "@/lib/members-data";
 import { AddressAutocomplete } from "@/components/address-autocomplete";
+import { DeepDiveSchedule } from "@/components/deep-dive-schedule";
 
-type FormType = "topics" | "planner" | "presenter" | "coach-cheat" | "coach-intro" | "scribe";
+type FormType = "schedule" | "topics" | "planner" | "presenter" | "coach-cheat" | "coach-intro" | "scribe";
 
 interface DeepDiveTopicItem {
   id: string;
@@ -31,7 +32,7 @@ interface DeepDivePlan {
 
 export function DeepDiveClient() {
   const { user } = useUser();
-  const [activeForm, setActiveForm] = useState<FormType>("topics");
+  const [activeForm, setActiveForm] = useState<FormType>("schedule");
   const [plan, setPlan] = useState<DeepDivePlan>({
     coachId: "",
     presenterId: "",
@@ -50,6 +51,7 @@ export function DeepDiveClient() {
   );
 
   const forms: { id: FormType; label: string }[] = [
+    { id: "schedule", label: "Schedule" },
     { id: "topics", label: "Topics" },
     { id: "planner", label: "Plan" },
     { id: "presenter", label: "Presenter" },
@@ -79,6 +81,9 @@ export function DeepDiveClient() {
         ))}
       </div>
 
+      {activeForm === "schedule" && (
+        <DeepDiveSchedule canEdit={isAdmin || isModerator || false} />
+      )}
       {activeForm === "topics" && (
         <DeepDiveTopics isAdmin={isAdmin || isModerator || false} />
       )}

@@ -3,6 +3,7 @@ import { auth } from '@clerk/nextjs/server';
 import { db } from '@/db';
 import { parkingLot, parkingLotCategories, members } from '@/db/schema';
 import { eq, desc } from 'drizzle-orm';
+import { normalizeEqIq } from '@/lib/eq-iq';
 
 const DEFAULT_CATEGORIES = [
   { name: 'Important Urgent', sortOrder: 1 },
@@ -123,6 +124,7 @@ export async function GET() {
         noteText: parkingLot.noteText,
         isHighlighted: parkingLot.isHighlighted,
         status: parkingLot.status,
+        eqIq: parkingLot.eqIq,
       })
       .from(parkingLot)
       .leftJoin(members, eq(parkingLot.memberId, members.id))
@@ -226,6 +228,7 @@ async function createItem(item: {
   noteText: string;
   isHighlighted?: boolean;
   status?: string;
+  eqIq?: string | null;
 }) {
   let categoryId = item.categoryId;
 
@@ -282,6 +285,7 @@ async function createItem(item: {
       noteText: item.noteText,
       isHighlighted: item.isHighlighted ?? false,
       status: item.status ?? 'active',
+      eqIq: normalizeEqIq(item.eqIq),
     })
     .returning();
 

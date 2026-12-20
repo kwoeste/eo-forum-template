@@ -8,11 +8,15 @@ A private, members-only website for one EO forum. Members sign in with their ema
 
 - **Home dashboard** – next meeting, map of upcoming event locations, your open goals, things to do before the meeting.
 - **Calendar & Events** – forum meetings, chapter events, socials, retreats; RSVPs; calendar invites (.ics) members can add to Google/Outlook/Apple calendars.
-- **5% Reflection** – fill in the monthly check-in online (or upload a photo/PDF of your paper copy) and download it as a PDF.
-- **Deep Dive** – plan a presentation, coaching status, worksheets, add to calendar.
-- **Goals** – 1, 6 and 12-month goals per member, mark hit/missed.
-- **Parking Lot, Round Table, Lifeline, Bios, Birthdays, Members** – shared lists and member profiles.
-- **Constitution** – summary page plus online signatures; **Treasurer** – dues and fines ledger; **Retreat** – planning and agendas; **Library** – agendas and documents.
+- **5% Reflection** – fill in the monthly check-in online (or upload a photo/PDF of your paper copy) with 1-10 self-ratings for Work, Family, Personal, and "How present am I?" and download it as a PDF.
+- **Deep Dive** – presenter schedule with rotation tracking, coaching planning, Presenter/Coach/I-Scribe worksheets, calendar integration.
+- **Meeting Agenda** – customizable meeting sections with the default 4-hour EO agenda including EQ Clearing.
+- **Meeting Timer** – section timer with progress ring, repeating alarm, snooze, and end-of-meeting summary.
+- **Goals** – 1, 6 and 12-month goals per member, mark hit/missed, optional "wager" field for accountability.
+- **Parking Lot** – topics with EQ (emotional) / IQ (business) tags; **Round Table** – discussion items.
+- **Forum Roles** – rotating responsibilities (Moderator, Treasurer, etc.) with assignments.
+- **Lifeline, Bios, Birthdays, Members** – shared lists and member profiles.
+- **Constitution** – summary page plus online signatures; **Treasurer** – dues and fines ledger; **Retreat** – planning and agendas; **Library** – agendas, documents, and links to Forum Playbook resources.
 - **Report a problem** – optional email to the site admin.
 
 The forum's name, chapter, officer emails and the list of allowed members are all settings (see step 6); you don't need to edit code to rebrand. Some page *text* (the constitution summary, fine amounts, meeting rules) is a generic example: you'll want to edit it to match your own constitution (step 11).
@@ -101,11 +105,17 @@ Plan on about **1–3 hours** for setup if you've never done this before. An AI 
 - What members share in forum is confidential. Only add people you trust as admins, and remember Vercel, Neon, Clerk and Google process this data.
 
 ## For developers
-Next.js (App Router) + TypeScript + Tailwind, Clerk auth (`src/middleware.ts` enforces the email allowlist), Drizzle ORM on Neon Postgres (`src/db/schema.ts`, `drizzle/` has a few hand-written SQL migrations), Vercel Blob for uploads (`src/lib/storage.ts`), Google Places REST proxy at `/api/places/autocomplete`, ICS calendar files generated in code, `@react-pdf/renderer` for 5% PDFs, optional Resend email for bug reports. Site settings live in `src/site.config.ts`.
+Next.js (App Router) + TypeScript + Tailwind, Clerk auth (`src/middleware.ts` enforces the email allowlist), Drizzle ORM on Neon Postgres (`src/db/schema.ts`, `drizzle/` has hand-written SQL migrations), Vercel Blob for uploads (`src/lib/storage.ts`), Google Places REST proxy at `/api/places/autocomplete`, ICS calendar files generated in code, `@react-pdf/renderer` for 5% PDFs, optional Resend email for bug reports. Site settings live in `src/site.config.ts`.
+
+Pure function libraries in `src/lib/` for agenda, timer, roles, and validation can be unit tested with Node's built-in test runner.
 
 ```
 cp .env.example .env.local   # fill in
 npm install
 npm run db:push
 npm run dev
+npm test                     # run unit tests
+npm run typecheck            # check types
 ```
+
+See `SETUP-FOR-AI.md` for detailed AI-agent setup instructions and `AGENTS.md` for the user-facing setup prompt.
