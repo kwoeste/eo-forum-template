@@ -47,3 +47,9 @@ CLAUDE.md
 
 # Uploaded files
 /public/uploads/
+
+# Public showcase site
+/showcase/node_modules/
+/showcase/.next/
+/showcase/out/
+/showcase/next-env.d.ts
