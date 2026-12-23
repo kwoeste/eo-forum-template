@@ -1,4 +1,5 @@
 import { CopyPrompt } from "@/components/copy-prompt";
+import { GithubLink } from "@/components/github-link";
 import { HeroPreview } from "@/components/hero-preview";
 import { PreviewChrome } from "@/components/preview-chrome";
 import { SiteHeader } from "@/components/site-header";
@@ -44,12 +45,13 @@ export default function HomePage() {
               <a href="#setup" className="rounded-full bg-stone-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-stone-800">
                 Set it up with AI
               </a>
-              <a
+              <GithubLink
                 href={GITHUB_URL}
+                location="hero"
                 className="rounded-full border border-stone-300 bg-white px-5 py-2.5 text-sm font-medium text-stone-800 hover:bg-stone-50"
               >
                 View on GitHub
-              </a>
+              </GithubLink>
             </div>
             <p className="mt-5 text-sm text-stone-500">
               Previews use fictional sample data for {FORUM_NAME} — {CHAPTER_NAME}.
@@ -337,19 +339,19 @@ export default function HomePage() {
                 <h3 className="text-lg font-semibold text-stone-900">Start here</h3>
                 <ul className="mt-4 space-y-2 text-sm">
                   <li>
-                    <a className="text-amber-800 hover:underline" href={GITHUB_URL}>
+                    <GithubLink className="text-amber-800 hover:underline" href={GITHUB_URL} location="technical">
                       github.com/kwoeste/eo-forum-template
-                    </a>
+                    </GithubLink>
                   </li>
                   <li>
-                    <a className="text-amber-800 hover:underline" href={SETUP_DOC_URL}>
+                    <GithubLink className="text-amber-800 hover:underline" href={SETUP_DOC_URL} location="technical_setup">
                       SETUP-FOR-AI.md
-                    </a>
+                    </GithubLink>
                   </li>
                   <li>
-                    <a className="text-amber-800 hover:underline" href={AGENTS_DOC_URL}>
+                    <GithubLink className="text-amber-800 hover:underline" href={AGENTS_DOC_URL} location="technical_agents">
                       AGENTS.md
-                    </a>
+                    </GithubLink>
                   </li>
                 </ul>
               </div>

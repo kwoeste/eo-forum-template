@@ -1,3 +1,4 @@
+import { GithubLink } from "@/components/github-link";
 import { GITHUB_URL } from "@/lib/prompt";
 
 export function SiteHeader() {
@@ -19,12 +20,13 @@ export function SiteHeader() {
           </a>
         </nav>
         <div className="flex items-center gap-2">
-          <a
+          <GithubLink
             href={GITHUB_URL}
+            location="header"
             className="hidden rounded-full border border-stone-300 px-3.5 py-1.5 text-sm text-stone-800 hover:bg-white sm:inline-flex"
           >
             GitHub
-          </a>
+          </GithubLink>
           <a href="#setup" className="rounded-full bg-stone-900 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-stone-800">
             Set it up
           </a>

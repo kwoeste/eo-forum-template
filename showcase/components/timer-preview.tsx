@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { DrainRing, formatClock } from "@/components/drain-ring";
 import { PreviewChrome } from "@/components/preview-chrome";
+import { trackEvent } from "@/lib/analytics";
 import { SAMPLE_URL } from "@/lib/sample";
 
 type ViewMode = "normal" | "table" | "alarm";
@@ -15,6 +16,10 @@ export function TimerPreview() {
   const [remaining, setRemaining] = useState(STARTING);
   const [alarmState, setAlarmState] = useState<"ringing" | "snoozed" | "dismissed">("ringing");
   const [snoozeLeft, setSnoozeLeft] = useState(60);
+
+  useEffect(() => {
+    trackEvent("timer_start");
+  }, []);
 
   function selectView(next: ViewMode) {
     setView(next);

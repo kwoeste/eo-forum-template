@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 import { SETUP_PROMPT } from "@/lib/prompt";
 
 export function CopyPrompt() {
@@ -17,6 +18,7 @@ export function CopyPrompt() {
       document.execCommand("copy");
       area.remove();
     }
+    trackEvent("copy_prompt");
     setCopied(true);
     window.setTimeout(() => setCopied(false), 2200);
   }
